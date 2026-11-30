@@ -137,14 +137,17 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)
 /* ---------- speech ---------- */
 const TTS="speechSynthesis" in window;
 function voices(lang){return TTS?speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang)):[]}
-function pickVoice(lang){const vs=voices(lang),pref=lang==="en"?S.vEN:S.vFR;return vs.find(v=>v.name===pref)||vs.find(v=>/en-us|fr-ca/i.test(v.lang)&&!v.localService)||vs.find(v=>/en-us|fr-ca/i.test(v.lang))||vs[0]||null}
+function vkeys(list){const seen={};return list.map(v=>{const b=(v.voiceURI||"")+"|"+v.name+"|"+v.lang;seen[b]=(seen[b]||0)+1;return b+"|"+seen[b]})}
+function pickVoice(lang){const vs=voices(lang),pref=lang==="en"?S.vEN:S.vFR,ks=vkeys(vs);let i=ks.indexOf(pref);if(i<0&&pref)i=vs.findIndex(v=>v.name===pref);if(i>=0)return vs[i];
+  return vs.find(v=>/en-us|fr-ca/i.test(v.lang)&&!v.localService)||vs.find(v=>/en-us|fr-ca/i.test(v.lang))||vs[0]||null}
 function plain(h){const d=document.createElement("div");d.innerHTML=h;return d.textContent.replace(/\s+/g," ").trim()}
 function utter(text,lang){const u=new SpeechSynthesisUtterance(text);const v=pickVoice(lang);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==="en"?"en-US":"fr-CA";u.rate=S.rate;return u}
 function say(parts){ // parts: [[text,lang],...]
   if(!TTS){toast("Voice is not available in this browser.");return}
   speechSynthesis.cancel();parts.forEach(([t,l])=>t&&speechSynthesis.speak(utter(t,l)));
 }
-if(TTS){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(S.tab==="settings")render()}}
+let VCOUNT=TTS?speechSynthesis.getVoices().length:0;
+if(TTS){speechSynthesis.onvoiceschanged=()=>{const n=speechSynthesis.getVoices().length;if(n===VCOUNT)return;VCOUNT=n;if(S.tab==="settings"&&!(document.activeElement&&document.activeElement.tagName==="SELECT"))render(true)}}
 
 /* ---------- continuous listening (glossary) ---------- */
 const LSN={on:false,paused:false,list:[],i:0};
@@ -239,7 +242,9 @@ function quizView(){if(QZ.mode==="run")return quizRun();if(QZ.mode==="done")retu
 
 /* ---------- settings ---------- */
 function settingsView(){
-  const vsel=(lang,cur)=>{const vs=voices(lang);return vs.length?`<select data-voice="${lang}">${vs.map(v=>`<option value="${esc(v.name)}" ${v.name===(pickVoice(lang)||{}).name?"selected":""}>${esc(v.name.replace(/^(Microsoft|Google) /,""))} (${v.lang})</option>`).join("")}</select>`:`<span class="small">No ${lang==="en"?"English":"French"} voice found</span>`};
+  const vsel=lang=>{const vs=voices(lang);if(!vs.length)return `<span class="small">No ${lang==="en"?"English":"French"} voice found</span>`;const ks=vkeys(vs),cur=pickVoice(lang),ci=vs.indexOf(cur);
+    const labels=vs.map(v=>v.name.replace(/^(Microsoft|Google) /,"")+" ("+v.lang+")"),cnt={},seen={};labels.forEach(l=>cnt[l]=(cnt[l]||0)+1);
+    return `<select data-voice="${lang}">${vs.map((v,i)=>{const l=labels[i];seen[l]=(seen[l]||0)+1;return `<option value="${esc(ks[i])}" ${i===ci?"selected":""}>${esc(l)}${cnt[l]>1?" · "+seen[l]:""}</option>`}).join("")}</select>`};
   return `<h2>Settings</h2>
   <div class="card"><div class="set"><label>Theme</label><div class="seg">${[["light","☀ Light"],["dark","☾ Dark"],["auto","Auto"]].map(([k,l])=>`<button class="${S.theme===k?"on":""}" data-theme="${k}">${l}</button>`).join("")}</div></div>
   <div class="set"><label>English voice</label>${vsel("en")}</div>
@@ -270,7 +275,7 @@ $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(S.tab=
 $("#parts").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.part=b.dataset.p;LS.set("part",S.part);QZ.mode=null;F.key="";lsStop();render()};
 document.addEventListener("input",e=>{if(e.target.id==="gq"){G.q=e.target.value;clearTimeout(G._t);G._t=setTimeout(()=>{G._focus=true;render(true)},250)}});
 document.addEventListener("change",e=>{const t=e.target;
-  if(t.dataset.voice){if(t.dataset.voice==="en"){S.vEN=t.value;LS.set("vEN",t.value)}else{S.vFR=t.value;LS.set("vFR",t.value)}say([[t.dataset.voice==="en"?"Net present value":"Valeur actuelle nette",t.dataset.voice]])}
+  if(t.dataset.voice){if(t.dataset.voice==="en"){S.vEN=t.value;LS.set("vEN",t.value)}else{S.vFR=t.value;LS.set("vFR",t.value)}say([[t.dataset.voice==="en"?"Net present value":"Valeur actuelle nette",t.dataset.voice]]);toast((t.dataset.voice==="en"?"English":"French")+" voice: "+t.options[t.selectedIndex].text,1800)}
   if(t.id==="restore"&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.app||!/^CMA (Study|Lexicon)$/.test(o.app))throw 0;Object.entries(o.data).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}catch(err){toast("Invalid backup file.")}};r.readAsText(t.files[0])}});
 document.addEventListener("click",e=>{
   const sp=e.target.closest("[data-say]");if(sp){e.stopPropagation();say([[sp.dataset.say,sp.dataset.l]]);return}
