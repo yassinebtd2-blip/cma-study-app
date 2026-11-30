@@ -101,6 +101,15 @@ th{background:var(--th);text-align:left;padding:5px 7px}td{padding:5px 7px;borde
 .toggle{width:46px;height:28px;border-radius:15px;border:0;background:var(--line);position:relative}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
 .toggle.on{background:var(--acc)}.toggle.on::after{left:21px}
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);max-height:75vh;display:none;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);max-width:760px;margin:0 auto}
+#sheet.on,#sheetBg.on{display:flex}#sheetBg.on{display:block}
+#sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:750}
+#sheet .sl{overflow-y:auto;padding:6px 10px 12px}
+#sheet .vo{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;margin:6px 0;font-size:15px}
+#sheet .vo.on{border-color:var(--acc);background:var(--accsoft);font-weight:700}
+#sheet .vo .ck{width:20px;color:var(--acc);font-weight:900}
+.vbtn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600;max-width:62%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 .empty{color:var(--muted);text-align:center;padding:30px 10px}
@@ -118,6 +127,7 @@ th{background:var(--th);text-align:left;padding:5px 7px}td{padding:5px 7px;borde
  <button data-t="settings"><i>⚙️</i>Settings</button>
 </nav>
 <div id="toast"></div>
+<div id="sheetBg"></div><div id="sheet"><div class="sh"><span id="shTitle">Voice</span><button class="btn" id="shClose">Done</button></div><div class="sl" id="shList"></div></div>
 <script src="data.js"></script>
 <script>
 "use strict";
@@ -147,7 +157,7 @@ function say(parts){ // parts: [[text,lang],...]
   speechSynthesis.cancel();parts.forEach(([t,l])=>t&&speechSynthesis.speak(utter(t,l)));
 }
 let VCOUNT=TTS?speechSynthesis.getVoices().length:0;
-if(TTS){speechSynthesis.onvoiceschanged=()=>{const n=speechSynthesis.getVoices().length;if(n===VCOUNT)return;VCOUNT=n;if(S.tab==="settings"&&!(document.activeElement&&document.activeElement.tagName==="SELECT"))render(true)}}
+if(TTS){speechSynthesis.onvoiceschanged=()=>{const n=speechSynthesis.getVoices().length;if(n===VCOUNT)return;VCOUNT=n;if(SHEET)sheetFill();else if(S.tab==="settings")render(true)}}
 
 /* ---------- continuous listening (glossary) ---------- */
 const LSN={on:false,paused:false,list:[],i:0};
@@ -240,11 +250,19 @@ function quizDone(){const n=QZ.list.length,pc=Math.round(100*QZ.score/n);
   <div class="grid2"><button class="btn" data-act="quizHome">Back</button><button class="btn pri" data-quiz="wrong">Review my mistakes</button></div>`}
 function quizView(){if(QZ.mode==="run")return quizRun();if(QZ.mode==="done")return quizDone();return quizHome()}
 
+
+function vlabel(v){return v?v.name.replace(/^(Microsoft|Google) /,"")+" ("+v.lang+")":"Default"}
+let SHEET=null;
+function sheetOpen(lang){SHEET=lang;$("#shTitle").textContent=lang==="en"?"English voice":"French voice";sheetFill();$("#sheet").classList.add("on");$("#sheetBg").classList.add("on")}
+function sheetClose(){SHEET=null;$("#sheet").classList.remove("on");$("#sheetBg").classList.remove("on");if(S.tab==="settings")render(true)}
+function sheetFill(){if(!SHEET)return;const lang=SHEET,vs=voices(lang),ks=vkeys(vs),cur=pickVoice(lang),cnt={},seen={};vs.forEach(v=>{const l=vlabel(v);cnt[l]=(cnt[l]||0)+1});
+  $("#shList").innerHTML=vs.length?vs.map((v,i)=>{const l=vlabel(v);seen[l]=(seen[l]||0)+1;return `<button class="vo ${v===cur?"on":""}" data-vchoose="${esc(ks[i])}"><span class="ck">${v===cur?"✓":""}</span><span>${esc(l)}${cnt[l]>1?" · "+seen[l]:""}</span></button>`}).join(""):`<p class="empty">No voice found on this device.</p>`}
+document.getElementById("shClose").onclick=sheetClose;document.getElementById("sheetBg").onclick=sheetClose;
+document.getElementById("shList").addEventListener("click",e=>{const b=e.target.closest("[data-vchoose]");if(!b||!SHEET)return;const k=b.dataset.vchoose;if(SHEET==="en"){S.vEN=k;LS.set("vEN",k)}else{S.vFR=k;LS.set("vFR",k)}sheetFill();say([[SHEET==="en"?"Net present value":"Valeur actuelle nette",SHEET]])});
+
 /* ---------- settings ---------- */
 function settingsView(){
-  const vsel=lang=>{const vs=voices(lang);if(!vs.length)return `<span class="small">No ${lang==="en"?"English":"French"} voice found</span>`;const ks=vkeys(vs),cur=pickVoice(lang),ci=vs.indexOf(cur);
-    const labels=vs.map(v=>v.name.replace(/^(Microsoft|Google) /,"")+" ("+v.lang+")"),cnt={},seen={};labels.forEach(l=>cnt[l]=(cnt[l]||0)+1);
-    return `<select data-voice="${lang}">${vs.map((v,i)=>{const l=labels[i];seen[l]=(seen[l]||0)+1;return `<option value="${esc(ks[i])}" ${i===ci?"selected":""}>${esc(l)}${cnt[l]>1?" · "+seen[l]:""}</option>`}).join("")}</select>`};
+  const vsel=lang=>{const vs=voices(lang);if(!vs.length)return `<span class="small">No ${lang==="en"?"English":"French"} voice found</span>`;const cur=pickVoice(lang),l=vlabel(cur),same=vs.filter(v=>vlabel(v)===l),k=same.indexOf(cur)+1;return `<button class="vbtn" data-vpick="${lang}">${esc(l)}${same.length>1?" · "+k:""} ▾</button>`};
   return `<h2>Settings</h2>
   <div class="card"><div class="set"><label>Theme</label><div class="seg">${[["light","☀ Light"],["dark","☾ Dark"],["auto","Auto"]].map(([k,l])=>`<button class="${S.theme===k?"on":""}" data-theme="${k}">${l}</button>`).join("")}</div></div>
   <div class="set"><label>English voice</label>${vsel("en")}</div>
@@ -256,7 +274,7 @@ function settingsView(){
    <div class="grid2"><button class="btn" data-act="backup">⬇ Back up</button><label class="btn" style="text-align:center">⬆ Restore<input type="file" accept=".json" id="restore" hidden></label></div>
    <button class="btn full" style="margin-top:8px;color:var(--red)" data-act="reset">Reset all progress</button></div>
   <div class="install" id="inst">${installHtml()}</div>
-  <p class="small" style="text-align:center">CMA Lexicon · ${DB.q.length} MCQs · ${DB.g.length} glossary terms · ${DB.cards.length} flashcards<br>Original study material aligned with the IMA 2024 LOS. Not affiliated with the IMA.</p>`}
+  <p class="small" style="text-align:center"><b>Version 5</b> · CMA Lexicon · ${DB.q.length} MCQs · ${DB.g.length} glossary terms · ${DB.cards.length} flashcards<br>Original study material aligned with the IMA 2024 LOS. Not affiliated with the IMA.</p>`}
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(S.tab==="settings")render(true)});
 function installHtml(){if(matchMedia("(display-mode: standalone)").matches)return "✅ The app is installed on this device.";
@@ -278,6 +296,7 @@ document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset.voice){if(t.dataset.voice==="en"){S.vEN=t.value;LS.set("vEN",t.value)}else{S.vFR=t.value;LS.set("vFR",t.value)}say([[t.dataset.voice==="en"?"Net present value":"Valeur actuelle nette",t.dataset.voice]]);toast((t.dataset.voice==="en"?"English":"French")+" voice: "+t.options[t.selectedIndex].text,1800)}
   if(t.id==="restore"&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.app||!/^CMA (Study|Lexicon)$/.test(o.app))throw 0;Object.entries(o.data).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()}catch(err){toast("Invalid backup file.")}};r.readAsText(t.files[0])}});
 document.addEventListener("click",e=>{
+  const vp=e.target.closest("[data-vpick]");if(vp){sheetOpen(vp.dataset.vpick);return}
   const sp=e.target.closest("[data-say]");if(sp){e.stopPropagation();say([[sp.dataset.say,sp.dataset.l]]);return}
   const t=e.target.closest("[data-gs],[data-deck],[data-fs],[data-qs],[data-src],[data-quiz],[data-pick],[data-theme],[data-rate],[data-act]");if(!t)return;
   const d=t.dataset;
@@ -309,7 +328,7 @@ function act(a){
 }
 document.addEventListener("keydown",e=>{if(S.tab!=="cards"||e.target.matches("input,select"))return;if(e.code==="Space"){e.preventDefault();act("flip")}else if(e.key==="1")act("again");else if(e.key==="2")act("good")});
 render();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
 </script>
 </body>
 </html>
