@@ -1,4 +1,4 @@
-# CMA Study (PWA)
+# CMA Lexicon (PWA)
 
 Mobile study app for the IMA CMA exam (Parts 1 and 2):
 
