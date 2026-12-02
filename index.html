@@ -25,7 +25,7 @@ header .pt{display:flex;background:var(--bg);border-radius:9px;padding:3px}
 header .pt button{border:0;background:none;padding:4px 10px;border-radius:7px;font-size:13px;font-weight:700;color:var(--muted)}
 header .pt button.on{background:var(--panel);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{border:0;background:none;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:650;color:var(--muted)}
 nav.tabs button i{font-style:normal;font-size:21px;line-height:1.1}
 nav.tabs button.on{color:var(--acc)}
@@ -110,6 +110,22 @@ th{background:var(--th);text-align:left;padding:5px 7px}td{padding:5px 7px;borde
 #sheet .vo.on{border-color:var(--acc);background:var(--accsoft);font-weight:700}
 #sheet .vo .ck{width:20px;color:var(--acc);font-weight:900}
 .vbtn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;font-weight:600;max-width:62%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.lng{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:5px 9px;font-size:13px;font-weight:800;color:var(--acc)}
+/* summary */
+.sumsec{margin:6px 0 18px}.sumsec h2{font-size:17px;margin:14px 0 8px}
+.sumsec .los{display:inline-block;font-size:11px;font-weight:700;color:var(--onacc);background:var(--acc);border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.sumbox{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14.5px}
+.sumbox .bt{font-weight:750;font-size:12.5px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
+.sumbox ul{margin:0;padding-left:18px}.sumbox li{margin-bottom:4px}
+.sumbox.key{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc)}.sumbox.key .bt{color:var(--acc)}
+.sumbox.fx{background:var(--accsoft)}.sumbox.fx .bt{color:var(--acc)}.sumbox.fx table{display:table;font-size:13.5px}.sumbox.fx td{border-bottom:1px solid var(--line)}.sumbox.fx td:first-child{font-weight:650;width:40%}
+.sumbox.tr{background:var(--redsoft);border-left:4px solid var(--red)}.sumbox.tr .bt{color:var(--red)}
+.sumbox.can{background:var(--indsoft);border-left:4px solid var(--ind)}.sumbox.can .bt{color:var(--ind)}
+ul.chk{list-style:none;padding-left:2px}ul.chk li::before{content:"☐ ";color:var(--ind);font-weight:800}
+.lt{font-size:11px;color:var(--muted)}
+.sumtools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.goog-te-banner-frame,.skiptranslate>iframe,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}body{top:0!important;position:static!important}font{background:none!important;box-shadow:none!important}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 .empty{color:var(--muted);text-align:center;padding:30px 10px}
@@ -117,16 +133,17 @@ th{background:var(--th);text-align:left;padding:5px 7px}td{padding:5px 7px;borde
 </style>
 </head>
 <body>
-<header><div class="lg">CMA</div><h1>CMA Lexicon</h1><div class="pt" id="parts"><button data-p="1">Part 1</button><button data-p="2">Part 2</button></div></header>
+<header><div class="lg">CMA</div><h1 class="notranslate">CMA Lexicon</h1><button id="langBtn" class="lng notranslate" aria-label="Language">FR</button><div class="pt notranslate" id="parts"><button data-p="1">Part 1</button><button data-p="2">Part 2</button></div></header>
 <main id="view"></main>
 <div class="listen" id="listen"><div class="tx"><span class="small" id="lsInfo"></span><b id="lsNow"></b></div><button class="btn" id="lsPause">Pause</button><button class="btn" id="lsStop">Stop</button></div>
 <nav class="tabs" id="tabs">
  <button data-t="glossary"><i>📖</i>Glossary</button>
+ <button data-t="summary"><i>📝</i>Summary</button>
  <button data-t="cards"><i>🗂️</i>Flashcards</button>
  <button data-t="quiz"><i>✅</i>MCQ</button>
  <button data-t="settings"><i>⚙️</i>Settings</button>
 </nav>
-<div id="toast"></div>
+<div id="toast"></div><div id="gt" style="display:none"></div>
 <div id="sheetBg"></div><div id="sheet"><div class="sh"><span id="shTitle">Voice</span><button class="btn" id="shClose">Done</button></div><div class="sl" id="shList"></div></div>
 <script src="data.js"></script>
 <script>
@@ -183,7 +200,7 @@ function glossaryView(){
   const chips=[["all","All sections"],...SECS.map(s=>[s,`${S.part}${s} · ${secName(S.part,s)}`]),["abbr","Abbreviations"]].map(([k,l])=>`<button class="chip ${G.sec===k?"on":""}" data-gs="${k}">${esc(l)}</button>`).join("");
   return `<h2>Glossary</h2><div class="chips">${chips}</div><input class="search" id="gq" type="search" placeholder="Search English or French…" value="${esc(G.q)}">
   <div class="row" style="justify-content:space-between"><span class="small">${items.length} term${items.length===1?"":"s"}</span><button class="btn pri" data-act="listenAll">🔊 Listen to the list</button></div>
-  <div id="glist">${items.map(i=>`<div class="term" id="t-${i.k}"><div class="tx"><div class="en">${esc(i.en)}${G.sec==="abbr"?"":`<span class="tg">${i.tag}</span>`}</div>${i.sub?`<div class="small">${esc(i.sub)}</div>`:""}<div class="fr">${esc(i.fr)}</div></div><button class="spk" data-say="${esc(i.sub||i.en)}" data-l="en">🔊<span>EN</span></button><button class="spk" data-say="${esc(i.fr)}" data-l="fr">🔊<span>FR</span></button></div>`).join("")||`<div class="empty">No term found.</div>`}</div>`;
+  <div id="glist">${items.map(i=>`<div class="term" id="t-${i.k}"><div class="tx"><div class="en notranslate">${esc(i.en)}${G.sec==="abbr"?"":`<span class="tg">${i.tag}</span>`}</div>${i.sub?`<div class="small notranslate">${esc(i.sub)}</div>`:""}<div class="fr notranslate">${esc(i.fr)}</div></div><button class="spk" data-say="${esc(i.sub||i.en)}" data-l="en">🔊<span>EN</span></button><button class="spk" data-say="${esc(i.fr)}" data-l="fr">🔊<span>FR</span></button></div>`).join("")||`<div class="empty">No term found.</div>`}</div>`;
 }
 
 /* ---------- flashcards ---------- */
@@ -207,8 +224,8 @@ function cardsView(){
   if(!c)return h+`<div class="card empty"><b>${all.length?"Nothing due right now 🎉":"No cards"}</b><p class="small">${all.length?"Cards you know come back after 1, 3, 7 and 14 days. Come back later or review the whole deck.":""}</p>${all.length?`<button class="btn pri" data-act="fcAll">Review the whole deck</button>`:""}</div>`;
   return h+`<p class="small" style="text-align:center;margin:4px 0">Card ${F.done+1} · ${F.queue.length} more in this session</p>
   <div class="flip ${F.show?"show":""}" data-act="flip"><div class="in">
-   <div class="face"><span class="ty">${esc(c.ty)} · ${S.part}${c.s}</span><span class="lv">${lvl(c)?"Level "+lvl(c)+"/5":"New"}</span><div class="big">${esc(c.front)}</div><span class="hint">Tap to flip</span><button class="spk say" data-say="${esc(c.front)}" data-l="${c.fl}">🔊</button></div>
-   <div class="face back"><span class="ty">${esc(c.front)}</span><div class="bk">${esc(c.back)}</div><button class="spk say" data-say="${esc(c.back)}" data-l="${c.bl}">🔊</button></div>
+   <div class="face"><span class="ty">${esc(c.ty)} · ${S.part}${c.s}</span><span class="lv">${lvl(c)?"Level "+lvl(c)+"/5":"New"}</span><div class="big ${F.deck!=="course"?"notranslate":""}">${esc(c.front)}</div><span class="hint">Tap to flip</span><button class="spk say" data-say="${esc(c.front)}" data-l="${c.fl}">🔊</button></div>
+   <div class="face back"><span class="ty">${esc(c.front)}</span><div class="bk ${F.deck!=="course"?"notranslate":""}">${esc(c.back)}</div><button class="spk say" data-say="${esc(c.back)}" data-l="${c.bl}">🔊</button></div>
   </div></div>
   <div class="fcact"><button class="no" data-act="again" ${F.show?"":"disabled"}>✗ Again</button><button class="ok" data-act="good" ${F.show?"":"disabled"}>✓ I knew it</button></div>`;
 }
@@ -260,11 +277,52 @@ function sheetFill(){if(!SHEET)return;const lang=SHEET,vs=voices(lang),ks=vkeys(
 document.getElementById("shClose").onclick=sheetClose;document.getElementById("sheetBg").onclick=sheetClose;
 document.getElementById("shList").addEventListener("click",e=>{const b=e.target.closest("[data-vchoose]");if(!b||!SHEET)return;const k=b.dataset.vchoose;if(SHEET==="en"){S.vEN=k;LS.set("vEN",k)}else{S.vFR=k;LS.set("vFR",k)}sheetFill();say([[SHEET==="en"?"Net present value":"Valeur actuelle nette",SHEET]])});
 
+
+/* ---------- summary ---------- */
+const SM={ch:LS.get("sumch",{"1":"A","2":"A"}),quiz:null};
+function sumView(){const p=S.part,code=SM.ch[p]||"A",c=DB.sum.find(x=>x.p===p&&x.s===code);
+  if(SM.quiz)return sumQuizView();
+  const nq=Object.keys(DB.sq).filter(k=>k.startsWith(p+code+".")).reduce((n,k)=>n+DB.sq[k].length,0);
+  return `<h2>Summary</h2><div class="chips">${SECS.map(s=>`<button class="chip ${code===s?"on":""}" data-sch="${s}">${p}${s} · ${esc(secName(p,s))}</button>`).join("")}</div>
+  <div class="card" style="padding:12px 14px"><div class="small">Chapter ${c.n} · ${c.w}% of Part ${p}</div><b style="font-size:17px">${esc(c.t)}</b>
+  <div class="sumtools"><button class="btn pri" data-act="sumQuiz">✅ Test yourself (${nq} questions)</button><button class="btn" data-act="sumRead">🔊 Read aloud</button></div></div>
+  <div id="sumBody">${c.h}</div>
+  <button class="btn pri full" data-act="sumQuiz" style="margin-top:8px">✅ Test yourself on this chapter</button>`}
+function sumQuizStart(){const p=S.part,code=SM.ch[p]||"A";let qs=[];Object.keys(DB.sq).filter(k=>k.startsWith(p+code+".")).forEach(k=>DB.sq[k].forEach(q=>qs.push({...q,sec:k.slice(1)})));
+  qs=shuffle(qs);SM.quiz={list:qs,i:0,picked:null,score:0,done:false};render()}
+function sumQuizView(){const z=SM.quiz,p=S.part;
+  if(z.done){const n=z.list.length,pc=Math.round(100*z.score/n);return `<h2>Summary quiz</h2><div class="card" style="text-align:center"><div style="font-size:42px;font-weight:800;color:${pc>=75?"var(--grn)":"var(--red)"}">${pc}%</div><p>${z.score} correct out of ${n}</p><p class="small">${pc>=75?"You know this summary well.":"Re-read the summary, then try again."}</p></div><div class="grid2"><button class="btn" data-act="sumBack">Back to the summary</button><button class="btn pri" data-act="sumQuiz">Try again</button></div>`}
+  const q=z.list[z.i],v=z.picked;
+  const opts=q.o.map((o,j)=>{const L="ABCD"[j];let c="";if(v){if(L===q.a)c="ok";else if(L===v)c="ko"}return `<button class="opt ${c}" data-spick="${L}" ${v?"disabled":""}><span class="l">${L}</span><span>${o}</span></button>`}).join("");
+  return `<div class="qmeta"><span>Summary quiz · ${p}${SM.ch[p]} · question ${z.i+1} / ${z.list.length}</span><span>${q.sec} · ${q.k==="formula"?"Formula":"Key point"}</span></div>
+  <div class="prog"><i style="width:${100*z.score/z.list.length}%"></i><u style="width:${100*((z.i+(v?1:0))-z.score)/z.list.length}%"></u></div>
+  <div class="card"><div class="qtext">${q.t}</div>${opts}${v?`<div class="expl"><b>${v===q.a?"✓ Correct":"✗ Answer "+q.a}.</b> ${q.x}</div>`:""}</div>
+  <div class="grid2"><button class="btn" data-act="sumBack">Stop</button><button class="btn pri" data-act="sumNext" ${v?"":"disabled"}>${z.i+1<z.list.length?"Next →":"See results"}</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sch],[data-spick]");if(!b)return;
+  if(b.dataset.sch){SM.ch[S.part]=b.dataset.sch;LS.set("sumch",SM.ch);SM.quiz=null;render()}
+  else{const z=SM.quiz;if(!z||z.picked)return;z.picked=b.dataset.spick;if(z.picked===z.list[z.i].a)z.score++;render(true)}});
+
+/* ---------- language (Google Translate) ---------- */
+let LANG=LS.get("lang","en");
+const isFR=()=>LANG==="fr";
+function langBtn(){const b=$("#langBtn");if(b)b.textContent=isFR()?"EN":"FR";b&&(b.title=isFR()?"Switch to English":"Passer en français")}
+const gtCombo=()=>document.querySelector("#gt select.goog-te-combo");
+function gtWait(cb,n=0){const c=gtCombo();if(c&&c.options.length>1)cb(c);else if(n<80)setTimeout(()=>gtWait(cb,n+1),100);else gtFail()}
+function gtFail(){LANG="en";LS.set("lang","en");langBtn();toast("La traduction a besoin d'internet. / Translation needs an internet connection.")}
+let gtLoading=false;
+function gtLoad(cb){if(window.google&&google.translate&&google.translate.TranslateElement&&gtCombo()){gtWait(cb);return}
+  window.gtInit=()=>{try{new google.translate.TranslateElement({pageLanguage:"en",includedLanguages:"fr,en",autoDisplay:false},"gt")}catch(err){gtFail();return}gtWait(cb)};
+  if(gtLoading)return;gtLoading=true;const sc=document.createElement("script");sc.src="https://translate.google.com/translate_a/element.js?cb=gtInit";sc.onerror=()=>{gtLoading=false;sc.remove();gtFail()};document.head.appendChild(sc)}
+function setLang(l,first){if(l===LANG&&!first)return;LANG=l;LS.set("lang",l);langBtn();
+  if(l==="fr"){if(!first)toast("Traduction en cours…",1800);gtLoad(c=>{c.value="fr";c.dispatchEvent(new Event("change"))})}
+  else{try{document.cookie="googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";document.cookie="googtrans=; path=/; domain="+location.hostname+"; expires=Thu, 01 Jan 1970 00:00:00 GMT"}catch(err){}location.reload()}}
+$("#langBtn").onclick=()=>setLang(isFR()?"en":"fr");
+
 /* ---------- settings ---------- */
 function settingsView(){
   const vsel=lang=>{const vs=voices(lang);if(!vs.length)return `<span class="small">No ${lang==="en"?"English":"French"} voice found</span>`;const cur=pickVoice(lang),l=vlabel(cur),same=vs.filter(v=>vlabel(v)===l),k=same.indexOf(cur)+1;return `<button class="vbtn" data-vpick="${lang}">${esc(l)}${same.length>1?" · "+k:""} ▾</button>`};
   return `<h2>Settings</h2>
-  <div class="card"><div class="set"><label>Theme</label><div class="seg">${[["light","☀ Light"],["dark","☾ Dark"],["auto","Auto"]].map(([k,l])=>`<button class="${S.theme===k?"on":""}" data-theme="${k}">${l}</button>`).join("")}</div></div>
+  <div class="card"><div class="set"><label>Language</label><div class="seg notranslate"><button class="${!isFR()?"on":""}" data-lang="en">English</button><button class="${isFR()?"on":""}" data-lang="fr">Français</button></div></div><div class="set"><label>Theme</label><div class="seg">${[["light","☀ Light"],["dark","☾ Dark"],["auto","Auto"]].map(([k,l])=>`<button class="${S.theme===k?"on":""}" data-theme="${k}">${l}</button>`).join("")}</div></div>
   <div class="set"><label>English voice</label>${vsel("en")}</div>
   <div class="set"><label>French voice</label>${vsel("fr")}</div>
   <div class="set"><label>Speech speed</label><div class="seg">${[0.8,1,1.2].map(r=>`<button class="${S.rate===r?"on":""}" data-rate="${r}">${r}×</button>`).join("")}</div></div>
@@ -274,7 +332,7 @@ function settingsView(){
    <div class="grid2"><button class="btn" data-act="backup">⬇ Back up</button><label class="btn" style="text-align:center">⬆ Restore<input type="file" accept=".json" id="restore" hidden></label></div>
    <button class="btn full" style="margin-top:8px;color:var(--red)" data-act="reset">Reset all progress</button></div>
   <div class="install" id="inst">${installHtml()}</div>
-  <p class="small" style="text-align:center"><b>Version 5</b> · CMA Lexicon · ${DB.q.length} MCQs · ${DB.g.length} glossary terms · ${DB.cards.length} flashcards<br>Original study material aligned with the IMA 2024 LOS. Not affiliated with the IMA.</p>`}
+  <p class="small" style="text-align:center"><b>Version 6</b> · CMA Lexicon · ${DB.q.length} MCQs · ${DB.g.length} glossary terms · ${DB.cards.length} flashcards<br>Original study material aligned with the IMA 2024 LOS. Not affiliated with the IMA.</p>`}
 let deferredPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;if(S.tab==="settings")render(true)});
 function installHtml(){if(matchMedia("(display-mode: standalone)").matches)return "✅ The app is installed on this device.";
@@ -285,7 +343,7 @@ function installHtml(){if(matchMedia("(display-mode: standalone)").matches)retur
 function render(keep){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab));
   document.querySelectorAll("#parts button").forEach(b=>b.classList.toggle("on",b.dataset.p===S.part));
-  const y=scrollY;const v={glossary:glossaryView,cards:cardsView,quiz:quizView,settings:settingsView}[S.tab]();$("#view").innerHTML=v;
+  const y=scrollY;const v={glossary:glossaryView,summary:sumView,cards:cardsView,quiz:quizView,settings:settingsView}[S.tab]();$("#view").innerHTML=v;
   if(keep)scrollTo(0,y);else scrollTo(0,0);
   const gq=$("#gq");if(gq&&G._focus){gq.focus();gq.setSelectionRange(gq.value.length,gq.value.length);G._focus=false}
 }
@@ -298,6 +356,7 @@ document.addEventListener("change",e=>{const t=e.target;
 document.addEventListener("click",e=>{
   const vp=e.target.closest("[data-vpick]");if(vp){sheetOpen(vp.dataset.vpick);return}
   const sp=e.target.closest("[data-say]");if(sp){e.stopPropagation();say([[sp.dataset.say,sp.dataset.l]]);return}
+  const lb=e.target.closest("[data-lang]");if(lb){setLang(lb.dataset.lang);return}
   const t=e.target.closest("[data-gs],[data-deck],[data-fs],[data-qs],[data-src],[data-quiz],[data-pick],[data-theme],[data-rate],[data-act]");if(!t)return;
   const d=t.dataset;
   if(d.gs){G.sec=d.gs;lsStop();render()}
@@ -312,13 +371,17 @@ document.addEventListener("click",e=>{
   else act(d.act);
 });
 function act(a){
+  if(a==="sumQuiz"){sumQuizStart();return}
+  if(a==="sumBack"){SM.quiz=null;render();return}
+  if(a==="sumNext"){const z=SM.quiz;if(z.i+1<z.list.length){z.i++;z.picked=null}else z.done=true;render();return}
+  if(a==="sumRead"){const t=plain($("#sumBody").innerHTML);say([[t,isFR()?"fr":"en"]]);return}
   if(a==="listenAll"){const it=glossItems();lsStart(it)}
   else if(a==="flip"){if(!F.cur)return;F.show=!F.show;$(".flip").classList.toggle("show",F.show);document.querySelectorAll(".fcact button").forEach(b=>b.disabled=!F.show);if(F.show&&S.autoRead)say([[F.cur.back,F.cur.bl]])}
   else if(a==="good")fcAnswer(true);else if(a==="again")fcAnswer(false);
   else if(a==="fcAll"){F.queue=shuffle(deckCards());F.cur=F.queue.shift()||null;F.show=false;F.done=0;render()}
   else if(a==="nextQ"){if(QZ.i+1<QZ.list.length){QZ.i++;QZ.picked=null;render()}else{QZ.mode="done";render()}}
   else if(a==="quitQ"||a==="quizHome"){QZ.mode=null;if(TTS)speechSynthesis.cancel();render()}
-  else if(a==="readQ"){const q=QZ.list[QZ.i];say([[plain(q.t)+" "+q.o.map((o,j)=>"ABCD"[j]+". "+plain(o)).join(". "),"en"]])}
+  else if(a==="readQ"){const el=document.querySelector(".card .qtext");const opts=[...document.querySelectorAll(".card .opt")].map(o=>o.textContent.trim()).join(". ");say([[(el?el.textContent:"")+" "+opts,isFR()?"fr":"en"]])}
   else if(a==="testVoice")say([["Net present value","en"],["Valeur actuelle nette","fr"]]);
   else if(a==="autoRead"){S.autoRead=!S.autoRead;LS.set("autoRead",S.autoRead);render(true)}
   else if(a==="backup"){const o={app:"CMA Lexicon",date:new Date().toISOString(),data:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("cmaapp."))o.data[k]=localStorage.getItem(k)}
@@ -327,7 +390,7 @@ function act(a){
   else if(a==="install"&&deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;render(true)})}
 }
 document.addEventListener("keydown",e=>{if(S.tab!=="cards"||e.target.matches("input,select"))return;if(e.code==="Space"){e.preventDefault();act("flip")}else if(e.key==="1")act("again");else if(e.key==="2")act("good")});
-render();
+render();langBtn();if(LANG==="fr")setLang("fr",true);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
 </script>
 </body>
